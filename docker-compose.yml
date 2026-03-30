@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      SNAPSHOT_PATH: /data/feed-snapshot.json
+    ports:
+      - "8080:8080"
+    volumes:
+      - feed_data:/data
+
+  collector:
+    build:
+      context: ./apps/collector
+    environment:
+      OUTPUT_FILE: /data/feed-snapshot.json
+      RUN_INTERVAL_SECONDS: 300
+    volumes:
+      - feed_data:/data
+
+  web:
+    build:
+      context: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://api:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+      - collector
+
+volumes:
+  feed_data:
